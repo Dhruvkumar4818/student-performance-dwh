@@ -2,7 +2,7 @@
 
 This project is a Hive data warehouse for **student performance, attendance and course outcomes**. Data flows through four layers: staging, an ORC star schema, a mart view, and six HiveQL analyses. A 4-page **Streamlit + Plotly** dashboard sits on top of the query outputs.
 
-**GitHub:** https://github.com/itsawesomeabhishek/student-performance-dwh
+**GitHub:** https://github.com/Dhruvkumar4818/student-performance-dwh
 
 > **Derived-data note.** The source dataset (Kaggle *Student Performance*, 2,392 students) has only student-level fields: GPA, GradeClass, Absences, study time, tutoring, parental support and demographics. It has **no departments, courses, semesters or per-course attendance**.
 >
