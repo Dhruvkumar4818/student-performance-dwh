@@ -97,8 +97,8 @@ def main() -> None:
         home = COURSES.loc[COURSES["dept_id"] == dept, "course_id"].to_numpy()
         other = COURSES.loc[COURSES["dept_id"] != dept, "course_id"].to_numpy()
         picked = np.concatenate([home, rng.choice(other, size=total - len(home), replace=False)])
-        # lower-level courses tend to be taken first; random tie-break
-        order = np.lexsort((rng.random(total), course_by_id.loc[picked, "level"].to_numpy()))
+        # lower-level courses tend to be taken first (level + noise, so every course runs in both semesters)
+        order = np.argsort(course_by_id.loc[picked, "level"].to_numpy() + rng.uniform(0, 2.5, total))
         picked = picked[order]
         sem_ids = np.array([1] * n_sem[0] + [2] * n_sem[1])
 
