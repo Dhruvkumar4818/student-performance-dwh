@@ -15,3 +15,4 @@ hive_local/logs/
 hive_local/hiveserver2.pid
 hive_local/conf/hive-site.xml
 derby.log
+.claude/
