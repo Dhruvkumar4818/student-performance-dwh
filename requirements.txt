@@ -1,0 +1,6 @@
+pyhive[hive_pure_sasl]==0.7.0
+thrift>=0.16
+pandas>=2.2
+numpy>=1.26
+plotly>=5.22
+streamlit>=1.36
