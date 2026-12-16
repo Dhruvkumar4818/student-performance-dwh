@@ -7,6 +7,7 @@ if Hive is unreachable it falls back to the exported results in outputs/*.csv.
 """
 from __future__ import annotations
 
+import socket
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -18,7 +19,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from hive_client import query_df, read_sql_file  # noqa: E402
+from hive_client import HIVE_HOST, HIVE_PORT, query_df, read_sql_file  # noqa: E402
 
 QUERY_DIR = ROOT / "hive" / "queries"
 OUT_DIR = ROOT / "outputs"
@@ -77,8 +78,21 @@ def _load_from_csv() -> dict[str, pd.DataFrame]:
     return data
 
 
+def hive_reachable(timeout: float = 1.0) -> bool:
+    """Quick TCP probe so hosts without HiveServer2 (e.g. Streamlit Community Cloud) skip straight to CSV."""
+    try:
+        with socket.create_connection((HIVE_HOST, HIVE_PORT), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
 @st.cache_data(ttl=3600, show_spinner="Running HiveQL queries on HiveServer2 ...")
 def load_data(prefer_hive: bool) -> tuple[dict[str, pd.DataFrame], str, str]:
+    if prefer_hive and not hive_reachable():
+        return (_load_from_csv(), "CSV fallback (outputs/*.csv)",
+                f"HiveServer2 is not reachable at {HIVE_HOST}:{HIVE_PORT} from this host, so the "
+                "dashboard shows the query results exported by `make load`.")
     if prefer_hive:
         try:
             return _load_from_hive(), "Hive (live, HiveServer2 via PyHive)", ""
@@ -152,7 +166,7 @@ semesters_all = sorted(q5["semester_code"].unique(), key=lambda s: (s[2:], s[:2]
 sems = st.sidebar.multiselect("Semester (derived)", semesters_all, default=semesters_all)
 st.sidebar.caption(f"Source: **{source_label}**")
 if source_error:
-    st.sidebar.warning(source_error[:300])
+    st.sidebar.info(source_error[:300])
 st.sidebar.caption("Department filter = home department for student-level metrics, "
                    "course department for course metrics.")
 
