@@ -37,6 +37,10 @@ def render_conf() -> None:
     (CONF / "hive-site.xml").write_text(template.replace("@ROOT@", ROOT.as_posix()), encoding="utf-8")
     for d in ("warehouse", "scratch", "scratch_local", "resources", "logs/operation"):
         (LOCAL / d).mkdir(parents=True, exist_ok=True)
+    if IS_WIN:  # Hive checks scratch-dir permissions through winutils on Windows
+        winutils = HADOOP_HOME / "bin" / "winutils.exe"
+        for d in ("scratch", "scratch_local", "warehouse"):
+            subprocess.run([str(winutils), "chmod", "-R", "777", str(LOCAL / d)], capture_output=True)
 
 
 def classpath() -> str:

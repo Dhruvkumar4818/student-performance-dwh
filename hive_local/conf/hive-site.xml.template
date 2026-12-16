@@ -25,6 +25,9 @@
   <property><name>hive.server2.authentication</name><value>NONE</value></property>
   <property><name>hive.server2.enable.doAs</name><value>false</value></property>
   <property><name>hive.server2.webui.port</name><value>10002</value></property>
+  <!-- Map-joins build their hash table in a child JVM started through the bash `hadoop`
+       script, which cannot run natively on Windows; use regular shuffle joins instead. -->
+  <property><name>hive.auto.convert.join</name><value>false</value></property>
   <property><name>hive.stats.autogather</name><value>false</value></property>
   <property><name>hive.txn.manager</name><value>org.apache.hadoop.hive.ql.lockmgr.DummyTxnManager</value></property>
   <property><name>hive.support.concurrency</name><value>false</value></property>
