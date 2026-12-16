@@ -66,9 +66,14 @@ def _load_from_hive() -> dict[str, pd.DataFrame]:
         return {key: f.result() for key, f in futures.items()}
 
 
+def _read(path: Path) -> pd.DataFrame:
+    # keep the category label "None" (e.g. parental_support) instead of turning it into NaN
+    return pd.read_csv(path, keep_default_na=False, na_values=[""])
+
+
 def _load_from_csv() -> dict[str, pd.DataFrame]:
-    data = {key: pd.read_csv(OUT_DIR / f"{name}.csv") for key, name in QUERIES.items()}
-    data["dq"] = pd.read_csv(OUT_DIR / "dq_report.csv")
+    data = {key: _read(OUT_DIR / f"{name}.csv") for key, name in QUERIES.items()}
+    data["dq"] = _read(OUT_DIR / "dq_report.csv")
     return data
 
 
